@@ -1,0 +1,63 @@
+{
+  "battery_category": "EV",
+  "battery_model": {
+    "model_id": "EXAMPLE-EV-75KWH",
+    "manufacturer": "Example Mobility Corp",
+    "chemistry": "NMC-811",
+    "capacity_kwh": 75.0
+  },
+  "operator_role": "manufacturer",
+  "suppliers": [
+    {
+      "supplier_name": "Supplier A (example)",
+      "data_items": [
+        {"field_id": "DP-01", "status": "VERIFIED", "evidence_ref": "doc-a-01"},
+        {"field_id": "DP-02", "status": "VERIFIED", "evidence_ref": "doc-a-02"},
+        {"field_id": "DP-03", "status": "VERIFIED", "evidence_ref": "doc-a-03"},
+        {"field_id": "DP-04", "status": "VERIFIED", "evidence_ref": "doc-a-04"},
+        {"field_id": "DP-05", "status": "VERIFIED", "evidence_ref": "doc-a-05"},
+        {"field_id": "DP-06", "status": "VERIFIED", "evidence_ref": "doc-a-06"},
+        {"field_id": "DP-07", "status": "VERIFIED", "evidence_ref": "doc-a-07"},
+        {"field_id": "DP-08", "status": "VERIFIED", "evidence_ref": "doc-a-08"},
+        {"field_id": "DP-09", "status": "VERIFIED", "evidence_ref": "doc-a-09"},
+        {"field_id": "DP-10", "status": "VERIFIED", "evidence_ref": "doc-a-10"},
+        {"field_id": "recycled-content-certificate", "status": "NOT_SUPPLIED", "owner": "Compliance", "due_date": "2026-12-15"},
+        {"field_id": "due-diligence-statement", "status": "NOT_SUPPLIED", "owner": "Compliance", "due_date": "2026-12-15"}
+      ]
+    },
+    {
+      "supplier_name": "Supplier B (example)",
+      "data_items": [
+        {"field_id": "DP-01", "status": "VERIFIED", "evidence_ref": "doc-b-01"},
+        {"field_id": "DP-02", "status": "VERIFIED", "evidence_ref": "doc-b-02"},
+        {"field_id": "DP-03", "status": "VERIFIED", "evidence_ref": "doc-b-03"},
+        {"field_id": "DP-04", "status": "VERIFIED", "evidence_ref": "doc-b-04"},
+        {"field_id": "DP-05", "status": "VERIFIED", "evidence_ref": "doc-b-05"},
+        {"field_id": "DP-06", "status": "VERIFIED", "evidence_ref": "doc-b-06"},
+        {"field_id": "DP-07", "status": "VERIFIED", "evidence_ref": "doc-b-07"},
+        {"field_id": "DP-08", "status": "VERIFIED", "evidence_ref": "doc-b-08"},
+        {"field_id": "DP-09", "status": "VERIFIED", "evidence_ref": "doc-b-09"},
+        {"field_id": "DP-10", "status": "VERIFIED", "evidence_ref": "doc-b-10"},
+        {"field_id": "DP-11", "status": "VERIFIED", "evidence_ref": "doc-b-11"},
+        {"field_id": "DP-12", "status": "VERIFIED", "evidence_ref": "doc-b-12"}
+      ]
+    },
+    {
+      "supplier_name": "Supplier C (example)",
+      "data_items": [
+        {"field_id": "DP-01", "status": "VERIFIED", "evidence_ref": "doc-c-01"},
+        {"field_id": "DP-02", "status": "VERIFIED", "evidence_ref": "doc-c-02"},
+        {"field_id": "DP-03", "status": "VERIFIED", "evidence_ref": "doc-c-03"},
+        {"field_id": "DP-04", "status": "VERIFIED", "evidence_ref": "doc-c-04"},
+        {"field_id": "DP-05", "status": "VERIFIED", "evidence_ref": "doc-c-05"},
+        {"field_id": "DP-06", "status": "VERIFIED", "evidence_ref": "doc-c-06"},
+        {"field_id": "DP-07", "status": "VERIFIED", "evidence_ref": "doc-c-07"},
+        {"field_id": "composition-data", "status": "NOT_SUPPLIED", "owner": "Engineering", "due_date": "2026-12-20"},
+        {"field_id": "carbon-footprint-report", "status": "SUPPLIED_UNVERIFIED", "owner": "Sustainability", "due_date": "2026-12-20"},
+        {"field_id": "DP-10", "status": "NOT_SUPPLIED", "owner": "Procurement", "due_date": "2026-12-20"},
+        {"field_id": "DP-11", "status": "CONFLICT", "owner": "Quality", "due_date": "2026-12-20"},
+        {"field_id": "DP-12", "status": "NOT_SUPPLIED", "owner": "Compliance", "due_date": "2026-12-20"}
+      ]
+    }
+  ]
+}
