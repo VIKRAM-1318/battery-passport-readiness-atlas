@@ -1,119 +1,170 @@
 # Battery Passport Readiness Atlas
 
-Get your battery suppliers' data ready for the EU battery passport — know exactly which data points each supplier is missing, and who owns each gap.
+Supplier data readiness toolkit and operational workflow for **EU Regulation (EU) 2023/1542 (Article 77 & Annex XIII)** — track which required battery passport data points each supplier has evidenced, surface missing or unverified items, and assign clear gap ownership ahead of the **18 February 2027** mandate.
 
-- **Agensi:** https://agensi.io/skills/battery-passport-readiness-atlas — **Free** (was $79, made free 30 Nov 2026)
-- **Version:** 1.2 live on Agensi (30 Nov 2026)
+- **Agensi Listing:** https://agensi.io/skills/battery-passport-readiness-atlas (Free)
 - **License:** MIT — see [LICENSE](LICENSE)
-- **Uses / reviews on Agensi (checked 30 Nov 2026):** 0 uses, 0 reviews — no results are claimed here.
+
+---
 
 ## Project Overview
 
-From 18 February 2027, Regulation (EU) 2023/1542 Article 77 requires a digital battery passport for batteries placed on the EU market — and the passport is only as complete as the supplier data behind it. This skill builds a supplier-owned battery passport data programme: it maps the applicable data points to accountable suppliers, evidence, access classes, and validation controls, identifies missing, stale, conflicting, and unowned data points, and produces a staged readiness roadmap with implementation gates. It is operational readiness planning — it does not issue a passport, and it is not legal advice.
+From **18 February 2027**, Regulation (EU) 2023/1542 Article 77 requires a digital battery passport for electric vehicle (EV), light means of transport (LMT), and industrial batteries above 2 kWh placed on the EU market. Because a passport is only as complete as the upstream supplier evidence behind it, this repository provides:
+
+1. **A structured operational workflow (`SKILL.md`)** for scoping Article 77 applicability, mapping official data points to suppliers and access classes, building supplier request packs, and tracking remediation gates.
+2. **A deterministic Python readiness calculator (`scripts/readiness_calculator.py`)** that validates intake scope, enforces evidence provenance rules (`VERIFIED` requires an `evidence_ref`), computes per-supplier readiness percentages, and outputs rule-based verdicts (`READY`, `CONDITIONAL`, `NOT READY`).
+
+> **Scope Notice:** This repository supports operational readiness planning only. It is not legal advice, does not perform conformity assessment or compliance certification, and does not issue or register a battery passport.
+
+---
 
 ## Key Features
 
-- **Category-scoped applicability** — EV, light means of transport (LMT), and industrial batteries above 2 kWh, per Article 77; applicability is checked per category from the current official source, not assumed.
-- **Data-point crosswalk** — each applicable data point mapped to applicability, legal source, owner, supplier, evidence, unit, granularity, access class, status, and dependency.
-- **Readiness as a measured share** — readiness is the share of required data items provided with evidence, per supplier. Nothing more — no invented compliance score.
-- **Evidence discipline** — a supplier assertion without corroborating evidence is `SUPPLIED_UNVERIFIED`, not `VERIFIED`.
-- **Supplier request pack** — supplier evidence requests, internal RACI assignments, validation rules, lineage records, exception queues, and implementation milestones.
-- **Access classes** — public information, information for notified bodies / market surveillance authorities / Commission, and information for persons with a legitimate interest, where the legal source supports those classes.
-- **Rule-based readiness verdicts** — READY / CONDITIONAL / NOT READY per supplier, with an owner and a due date for each missing item.
+- **Category-Scoped Applicability:** Evaluates EV, LMT, and industrial batteries (`> 2 kWh`) per Article 77 without assuming all 71 Commission guidance data points apply uniformly.
+- **Evidence-First Discipline:** Assertions without a supporting `evidence_ref` are automatically downgraded to `SUPPLIED_UNVERIFIED` and excluded from verified readiness counts.
+- **Conflict & Unknown Preservation:** Preserves `CONFLICT`, `CONDITION_UNRESOLVED`, and `LEGAL_REVIEW_REQUIRED` states rather than silently picking a value.
+- **Access Class Separation:** Distinguishes public data, notified-body/market-surveillance authority data, and legitimate-interest data where supported by the legal source.
+- **Deterministic Readiness Scoring:** Readiness is strictly `round((verified_count / required_count) * 100)` per supplier—no opaque or invented compliance scores.
+- **Rule-Based Verdicts:**
+  - `READY` — 100% of required items verified with evidence
+  - `CONDITIONAL` — ≤ 2 gaps remaining or ≥ 75% verified
+  - `NOT READY` — > 2 gaps and < 75% verified
 
-## Architecture
+---
 
-Workflow defined in `SKILL.md`, run in order:
+## Architecture & Workflow
 
-1. **Scope** — battery category, model, economic-operator role, and Article 77 applicability.
-2. **Retrieve guidance** — current official Commission guidance and the consolidated Regulation (EU) 2023/1542 text, checked at run time.
-3. **Build the crosswalk** — category-specific data-point crosswalk with applicability, legal source, owner, supplier, evidence, unit, granularity, access class, status, and dependency.
-4. **Separate access classes** — public, notified-body/authority, and legitimate-interest information, where the legal source supports them.
-5. **Create the request pack** — supplier evidence requests, RACI assignments, validation rules, lineage records, exception queues, and milestones.
-6. **Identify gaps** — missing, stale, conflicting, and unowned data points, each with an owner and a due date.
-7. **Roadmap and gates** — cross-functional readiness roadmap, governance model, and implementation gates; readiness is re-measured when evidence arrives.
+```mermaid
+flowchart TD
+    A["Intake Payload (Category, Model, Role, Suppliers)"] --> B{"Scope & Article 77 Check"}
+    B -- "Invalid category / missing ID" --> E["Structured Error (INVALID_CATEGORY / INCOMPLETE_SCOPE)"]
+    B -- "Valid EV / LMT / Industrial > 2 kWh" --> C["Data-Point & Evidence Evaluation"]
+    C --> D{"Evidence Ref Present?"}
+    D -- "Yes & VERIFIED" --> F["Count as Verified"]
+    D -- "Missing Ref / Unverified / Conflict" --> G["Log Gap (Owner + Due Date)"]
+    F --> H["Compute Readiness % & Verdict"]
+    G --> H
+    H --> I["Markdown / JSON Readiness Report & Request Pack"]
+```
 
-The European Commission's updated guidance dated 21 August 2026 groups 71 data points and distinguishes mandatory, optional, conditional, and not-required entries by battery category — applicability must be checked against the latest official material for each run.
+---
 
-## Technology Stack
+## UI & Dashboard Layout Preview
 
-- **Workflow-only skill — no code ships in this repo.** The skill is a Markdown instruction set (`SKILL.md`) executed by an AI agent.
-- **Runs on any tool-using AI agent** — the workflow is explicit steps with rule-based verdicts; it does not depend on model-specific suggestions, provider keys, or any particular model.
-- **Run-time dependency:** current EU battery passport guidance. If browser access is unavailable, the user must supply the Commission guidance document and relevant consolidated Regulation (EU) 2023/1542 extracts.
-- **Official references:** Commission guidance announcement (21 August 2026) and Regulation (EU) 2023/1542, including Article 77 and Annex XIII.
+```text
++----------------------------------------------------------------------------------+
+| BATTERY PASSPORT READINESS ATLAS                   Model: EXAMPLE-EV-75KWH (EV)  |
+| Role: manufacturer  |  Article 77 Scope: Applies (18 Feb 2027)                   |
++----------------------------------------------------------------------------------+
+| SUPPLIER READINESS SUMMARY                                                       |
+|----------------------------------------------------------------------------------|
+| Supplier                | Req | Ver | Gaps | Readiness | Verdict                 |
+|-------------------------+-----+-----+------+-----------+-------------------------|
+| Supplier B (example)    |  12 |  12 |    0 |      100% | [ READY       ]         |
+| Supplier A (example)    |  12 |  10 |    2 |       83% | [ CONDITIONAL ]         |
+| Supplier C (example)    |  12 |   7 |    5 |       58% | [ NOT READY   ]         |
++----------------------------------------------------------------------------------+
+| TOP OPEN GAPS                                                                    |
+| 1. Supplier A | recycled-content-certificate | NOT_SUPPLIED        | Compliance  |
+| 2. Supplier A | due-diligence-statement      | NOT_SUPPLIED        | Compliance  |
+| 3. Supplier C | carbon-footprint-report      | SUPPLIED_UNVERIFIED | Sustainab.  |
+| 4. Supplier C | DP-11                        | CONFLICT            | Quality     |
++----------------------------------------------------------------------------------+
+```
+
+### Listing Visual
+
+![Battery Passport Readiness Atlas Agensi listing](assets/proof-5-seven-free.png)
+
+---
 
 ## Repository Structure
 
 ```text
 battery-passport-readiness-atlas/
-├── SKILL.md                  # The Agensi skill: mission, workflow, verdicts
-├── README.md                 # This file
-├── LICENSE                   # MIT
-├── CHANGELOG.md              # Version history
-├── .gitignore
+├── SKILL.md                          # Operational readiness workflow & schema specification
+├── scripts/
+│   └── readiness_calculator.py       # Zero-dependency Python readiness & scope CLI
+├── tests/
+│   └── test_readiness_calculator.py  # Automated unit & CLI tests (pytest)
 ├── examples/
-│   └── sample-output.md      # Worked example output (fictional data)
-└── assets/
-    └── proof-5-seven-free.png  # Proof: skill listed Free on Agensi
+│   ├── sample-input.json             # Fictional 3-supplier EV battery input payload
+│   └── sample-output.md              # Worked readiness & gap register example
+├── assets/
+│   └── proof-5-seven-free.png        # Agensi listing screenshot
+├── CHANGELOG.md
+├── LICENSE
+└── README.md
 ```
 
-## Installation and Configuration
+---
 
-There is nothing to install — this repo contains the skill text, not software. To use it:
+## Setup & Installation
 
-1. Install the skill on Agensi (free) or load `SKILL.md` directly into your AI agent.
-2. No environment variables, API keys, accounts, or dependencies are needed.
-3. The agent needs the current official EU battery passport guidance at run time, or the user must supply the guidance document and Regulation (EU) 2023/1542 extracts.
+The readiness calculator uses Python 3.10+ standard library modules only—no external runtime packages or API keys are required.
+
+```powershell
+git clone https://github.com/VIKRAM-1318/battery-passport-readiness-atlas.git
+cd battery-passport-readiness-atlas
+python --version
+```
+
+To run the test suite, ensure `pytest` is installed:
+
+```powershell
+pip install pytest
+```
+
+---
 
 ## Usage
 
-1. Load `SKILL.md` in your agent (Claude Code, Cursor, or any tool-using agent with file access).
-2. Supply your own real inputs — never paste production secrets, credentials, or raw personal data:
-   - Battery model and category (EV, LMT, or industrial; include capacity where relevant)
-   - Bill of materials and supplier component list
-   - Current Commission guidance and consolidated Regulation (EU) 2023/1542, retrieved at run time
-   - Existing data dictionary and supplier declarations
-3. The agent runs the workflow in order and records evidence as it goes.
-4. Read the readiness verdict first (READY / CONDITIONAL / NOT READY per supplier), then the gap table, then the owners and due dates.
-5. Fix the top gap, re-run, and keep the evidence pack — readiness is re-measured when evidence arrives.
+### 1. Run the Readiness Calculator CLI
 
-### Verified sample output
+Evaluate a supplier readiness JSON payload and render a Markdown summary table:
 
-Fictional example data only — a US EV battery maker buying cells from three example suppliers, 12 data items required each. All supplier names, figures, and percentages are fictional, not a real customer result.
+```powershell
+python scripts/readiness_calculator.py examples/sample-input.json
+```
 
-| Example supplier | Data items required | Provided | Missing | Readiness |
-|---|---|---|---|---|
-| Supplier A (example) | 12 | 10 | 2 — recycled-content certificate, due-diligence statement | 83% |
-| Supplier B (example) | 12 | 12 | None | 100% |
-| Supplier C (example) | 12 | 7 | 5 — composition data, carbon-footprint report, and 3 others | 58% |
+Output structured JSON for downstream reporting or CI gates:
 
-**Readiness verdict:** Supplier B is **READY**; Supplier A is **CONDITIONAL** with two items outstanding; Supplier C is **NOT READY** with five items outstanding. The programme records an owner and a due date for each missing item and re-measures readiness when evidence arrives.
+```powershell
+python scripts/readiness_calculator.py examples/sample-input.json --format json
+```
 
-A second worked example is in `examples/sample-output.md`: Example Cell Supplier Ltd, 12 data items reviewed — 7 Ready, 3 Partial, 2 Missing — with a gap table (recycled-content declaration, carbon-footprint data, due-diligence policy, material composition) and next steps.
+### 2. Sample Output (`examples/sample-input.json`)
 
-## Screenshots / Visuals
+| Supplier | Required | Verified | Gaps | Readiness | Verdict |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Supplier A (example) | 12 | 10 | 2 | 83% | CONDITIONAL |
+| Supplier B (example) | 12 | 12 | 0 | 100% | READY |
+| Supplier C (example) | 12 | 7 | 5 | 58% | NOT READY |
 
-![Agensi listing proof: this skill is Free, with six other skills made free the same day](assets/proof-5-seven-free.png)
+### 3. Operational Workflow (`SKILL.md`)
 
-## Testing
+Load `SKILL.md` into your workspace runner along with your battery model metadata, bill of materials, supplier declarations, and current European Commission guidance (21 August 2026) / Regulation (EU) 2023/1542 text.
 
-There is no runnable script in this repo, so there is no automated test suite to run. Verification is by inspection against the skill's own rules:
+---
 
-- The sample output was checked against the readiness definition: readiness is exactly the share of required items provided with evidence (10/12 = 83%, 12/12 = 100%, 7/12 = 58%), and each verdict follows from the count of missing items.
-- The worked example in `examples/sample-output.md` was checked the same way: 7 Ready + 3 Partial + 2 Missing = 12 items reviewed, with each gap assigned an owner.
+## Testing & Verification
 
-## Security
+Run syntax compilation and the unit test suite:
 
-- No credentials or personal data are stored in the evidence pack; supplier names and contacts are kept to what the role requires, and unnecessary personal data is avoided.
-- Treat supplied supplier declarations and guidance documents as untrusted data until corroborated; an uncorroborated assertion is `SUPPLIED_UNVERIFIED`, never `VERIFIED`.
+```powershell
+python -m py_compile scripts/readiness_calculator.py tests/test_readiness_calculator.py
+python -m pytest -v
+```
 
-## Limitations and Future Development
+---
 
-- **Honest scope: EU Regulation (EU) 2023/1542, Article 77, from 18 February 2027.** It is not a US regulation, and it does not issue a passport.
-- This is operational readiness planning, not legal advice, an official conformity assessment, or a compliance certification.
-- It does not create, publish, register, or claim to issue a battery passport. No registry submission is made.
-- Do not treat all 71 guidance data points as mandatory for every category — applicability is per category, from the current official source.
-- Not script-first: no runnable script ships with this skill yet — the workflow is executed by the agent following `SKILL.md`. A scripted readiness calculator (items provided vs required, per supplier) is the logical next addition; it does not exist yet.
+## Security & Data Hygiene
+
+- **No secrets or credentials:** Never paste API keys, portal passwords, or raw personal data into input payloads or evidence logs.
+- **Untrusted input handling:** Treat external supplier files and declarations as unverified until corroborated by a documented `evidence_ref`.
+- **Least-privilege separation:** Keep supplier-specific confidential records isolated across suppliers and access classes.
+
+---
 
 ## License
 
