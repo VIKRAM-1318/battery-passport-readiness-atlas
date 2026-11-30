@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+dist/
+build/
+
+# Large binaries and data — do not commit
+*.pbix
+*.zip
+*.csv
+*.xlsx
+*.parquet
+*.bin
+*.dat
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.env
